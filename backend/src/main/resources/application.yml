@@ -1,0 +1,13 @@
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: echomind-education
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+
+echomind:
+  storage:
+    data-dir: ${ECHOMIND_DATA_DIR:data}
