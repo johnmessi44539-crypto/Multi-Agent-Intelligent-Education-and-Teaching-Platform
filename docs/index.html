@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="EchoMind 多 Agent 教育助手的功能演示、架构、审题流程与本地启动指南。">
+  <title>EchoMind 多 Agent 教育助手</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./showcase.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./" aria-label="EchoMind 展示页首页">EchoMind<span>教育助手</span></a>
+      <nav aria-label="页面导航">
+        <a href="#screens">实际界面</a>
+        <a href="#workflow">出题流程</a>
+        <a href="#architecture">技术架构</a>
+        <a href="#start">本地运行</a>
+      </nav>
+      <a class="repository" href="https://github.com/johnmessi44539-crypto/Multi-Agent-Intelligent-Education-and-Teaching-Platform">GitHub 源码↗</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero shell" aria-labelledby="headline">
+      <div>
+        <h1 id="headline">把错题变成<br><span>下一轮练习</span></h1>
+        <p>学生可以提问、获取分步提示，也可以用作答记录生成有原文依据的练习。诊断、出题和审题由不同 Agent 负责，学生完成练习后还能回看出处和原作答。</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#workflow">看一轮错题出题</a>
+          <a class="button secondary" href="#start">本地启动</a>
+        </div>
+      </div>
+      <aside class="hero-panel" aria-label="错题复习路径">
+        <h2>从一次答错开始</h2>
+        <ol class="study-path">
+          <li><strong>选复习重点</strong><span>按课节找到所选时段最后一次仍答错的题</span></li>
+          <li><strong>从课内资料出题</strong><span>用 BM25 查找原文，把事实转成可判分的题目</span></li>
+          <li><strong>检查并回看</strong><span>逐题审查，保存依据和原作答入口</span></li>
+        </ol>
+      </aside>
+    </section>
+
+    <section class="shell section" id="screens" aria-labelledby="screens-title">
+      <div class="section-heading">
+        <h2 id="screens-title">真实界面</h2>
+        <p>以下为独立发布版用示例课程和模拟模型采集的界面。本地可按启动说明接入 DeepSeek。</p>
+      </div>
+      <div class="screens">
+        <figure>
+          <a href="./assets/workspace.webp">
+            <img src="./assets/workspace.webp" alt="EchoMind 学习工作台，展示课程列表、课程内容和学习进度入口" loading="lazy">
+          </a>
+          <figcaption><strong>学习工作台</strong> 从内置课程进入学习导师、课程练习和进度记录。</figcaption>
+        </figure>
+        <figure>
+          <a href="./assets/quiz.webp">
+            <img src="./assets/quiz.webp" alt="错题复习测验，显示整数除法复习重点、执行步骤及原作答按钮" loading="lazy">
+          </a>
+          <figcaption><strong>错题复习</strong> 查看诊断主题、出题轨迹与原作答，提交后可以查看答案依据。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="workflow-section" id="workflow" aria-labelledby="flow-title">
+      <div class="shell section">
+        <div class="section-heading">
+          <h2 id="flow-title">一轮错题出题怎么完成</h2>
+          <p>以下示例从一道 Java 整数除法错题开始。选择步骤可以查看各阶段的输入、输出和校验条件。</p>
+        </div>
+        <div class="flow">
+          <div class="flow-nav" role="tablist" aria-label="出题步骤">
+            <button type="button" role="tab" id="tab-diagnose" aria-controls="flow-panel" data-stage="diagnose" aria-selected="true">诊断错题</button>
+            <button type="button" role="tab" id="tab-retrieve" aria-controls="flow-panel" data-stage="retrieve" aria-selected="false" tabindex="-1">检索原文</button>
+            <button type="button" role="tab" id="tab-author" aria-controls="flow-panel" data-stage="author" aria-selected="false" tabindex="-1">生成题目</button>
+            <button type="button" role="tab" id="tab-review" aria-controls="flow-panel" data-stage="review" aria-selected="false" tabindex="-1">审题与返工</button>
+            <button type="button" role="tab" id="tab-save" aria-controls="flow-panel" data-stage="save" aria-selected="false" tabindex="-1">校验与保存</button>
+          </div>
+          <article class="flow-panel" id="flow-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-diagnose">
+            <div class="flow-explanation">
+              <h3 id="stage-title">从真实作答中选复习重点</h3>
+              <p id="stage-description">Spring Boot 按时段和课节筛选最新作答，统计同一题答错的次数。诊断 Agent 在可用候选中选一个重点，并把主题和允许检索的资料传给下一步。</p>
+            </div>
+            <div class="flow-output">
+              <h4 id="stage-label">诊断输出示例</h4>
+              <pre><code id="stage-example">复习重点   整数除法
+原题       7 / 2 的结果是什么
+学生选项   3.5
+正确结果   3</code></pre>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell section" id="architecture" aria-labelledby="arch-title">
+      <div class="section-heading">
+        <h2 id="arch-title">技术架构与职责</h2>
+        <p>作答和资料保存在业务服务，学习引擎按请求执行工作流，前端读取结果及轨迹。</p>
+      </div>
+      <ol class="architecture" aria-label="请求在各服务间的顺序">
+        <li><strong>Vue 3</strong><span>提交辅导和练习请求，显示题目、进度、引用和执行轨迹</span></li>
+        <li><strong>Spring Boot</strong><span>按工作区保存课程作答和测验，挑选错题，校验返回的题目</span></li>
+        <li><strong>FastAPI · LangGraph</strong><span>执行诊断、出题与审题，按条件边处理退回和最终校验</span></li>
+        <li><strong>FastMCP · DeepSeek</strong><span>BM25 提供原文片段，模型按每轮 JSON Schema 返回结构化结果</span></li>
+      </ol>
+
+      <div class="technical-grid">
+        <article>
+          <h3>教育意图路由</h3>
+          <p>优先处理明确指令和否定约束。简短追问可以沿用已确认的教学模式。通过字符 n-gram 和 Jaccard 识别相似表达，线索不足时用允许的标签请求模型。多意图请求由学生选定任务，页面保留原问题。</p>
+        </article>
+        <article>
+          <h3>学习上下文与错题</h3>
+          <p>对话按课节和模式组织，每次请求携带最近 6 条历史消息。答题记录按工作区写入 JSON，错题筛选使用课节、时间范围和最近一次作答，累计该时段的错答次数。</p>
+        </article>
+        <article>
+          <h3>检索和出处</h3>
+          <p>在选定的课内资料中按段切片。中文使用相邻汉字，英文按词匹配，BM25 根据词频、逆文档频率及片段长度排序。检索工具返回资料 ID、标题、段号和原句。</p>
+        </article>
+        <article>
+          <h3>按题号审题</h3>
+          <p>出题 Agent 选择原文事实和干扰项，程序用原文构造题干与标准答案。审题 Agent 按题号反馈歧义、泄题或偏题。只重做被退回的题，最多一轮。复审失败时测验无法提交保存。</p>
+        </article>
+        <article>
+          <h3>模型接口和用量</h3>
+          <p>支持 DeepSeek Responses API 和兼容 Chat Completions 的模型服务。引擎为本轮候选和题号生成 JSON Schema，再用 Pydantic 校验响应。Vue 逐阶段展示模型名、耗时以及接口实际返回的 Token。</p>
+        </article>
+        <article>
+          <h3>结果怎么验证</h3>
+          <p>程序把标准答案填回题干，核对还原结果在引用原文中出现。用模拟模型覆盖漏审、定向返工和截断输出，用独立环境联调辅导、作答、三 Agent 出题和原作答跳转。</p>
+          <a class="text-link" href="https://github.com/johnmessi44539-crypto/Multi-Agent-Intelligent-Education-and-Teaching-Platform/tree/main/learning-engine/tests">查看学习引擎测试↗</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="start-section" id="start" aria-labelledby="start-title">
+      <div class="shell section">
+        <div class="section-heading">
+          <h2 id="start-title">本地跑一轮</h2>
+          <p>准备 JDK 21 或更新版本、Maven 3.9+、Node.js 20.19+ 或 22.12+。启用动态出题时再安装 Python 3.12。</p>
+        </div>
+        <div class="start-grid">
+          <article>
+            <h3>课程与本地练习</h3>
+            <p>在两个终端里分别启动后端和前端。首次打开可以直接体验示例课程和演示辅导。</p>
+            <pre><code>cd backend
+mvn spring-boot:run</code></pre>
+            <pre><code>cd frontend
+npm ci
+npm run dev</code></pre>
+            <a class="text-link" href="http://127.0.0.1:5173/">打开本地学习工作台↗</a>
+          </article>
+          <article>
+            <h3>资料出题与模型配置</h3>
+            <p>在 learning-engine 目录安装依赖后，分别启动 MCP 和 FastAPI。可先体验规则出题，再配置模型使用审题或错题诊断。</p>
+            <pre><code>python -m pip install -r requirements.txt
+python -m study_engine.mcp_tools</code></pre>
+            <pre><code>python -m uvicorn study_engine.api:app --port 8090</code></pre>
+            <a class="text-link" href="https://github.com/johnmessi44539-crypto/Multi-Agent-Intelligent-Education-and-Teaching-Platform#使用-deepseek-出题和审题">查看 DeepSeek 配置↗</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell footer-inner">
+      <span>EchoMind 多 Agent 教育助手</span>
+      <a href="https://github.com/johnmessi44539-crypto/Multi-Agent-Intelligent-Education-and-Teaching-Platform">源代码</a>
+      <a href="https://github.com/johnmessi44539-crypto/Multi-Agent-Intelligent-Education-and-Teaching-Platform/blob/main/LICENSE">MIT 许可证</a>
+    </div>
+  </footer>
+</body>
+</html>

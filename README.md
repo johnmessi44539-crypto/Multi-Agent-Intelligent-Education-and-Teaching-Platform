@@ -2,6 +2,8 @@
 
 EchoMind 面向自学者，支持课节辅导、资料问答、课后练习和错题复习。系统从学习记录里找出仍答错的知识点，再检索课内资料，生成带出处的新练习。
 
+[在线项目展示](https://johnmessi44539-crypto.github.io/Multi-Agent-Intelligent-Education-and-Teaching-Platform/) · [本地启动](#快速开始)
+
 ## 功能
 
 - 辅导支持讲解、分步提示和复习。分层路由识别学习意图，短追问可沿用上一轮的教学模式。
