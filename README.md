@@ -1,6 +1,6 @@
-# EchoMind 多 Agent 教育助手
+# Multi-Agent-Intelligent-Education-and-Teaching-Platform
 
-EchoMind 面向自学者，支持课节辅导、资料问答、课后练习和错题复习。系统从学习记录里找出仍答错的知识点，再检索课内资料，生成带出处的新练习。
+Multi-Agent-Intelligent-Education-and-Teaching-Platform面向自学者，支持课节辅导、资料问答、课后练习和错题复习。系统从学习记录里找出仍答错的知识点，再检索课内资料，生成带出处的新练习。
 
 [在线项目展示](https://johnmessi44539-crypto.github.io/Multi-Agent-Intelligent-Education-and-Teaching-Platform/) · [本地启动](#快速开始)
 
