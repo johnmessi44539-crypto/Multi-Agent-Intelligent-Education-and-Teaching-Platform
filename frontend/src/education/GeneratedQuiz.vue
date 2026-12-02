@@ -1,5 +1,8 @@
 <template>
-  <div class="page-heading"><h1>资料出题</h1><p>用学习资料生成选择题。提交答案后，可以逐题查看解析和原文依据。</p></div>
+  <div class="page-heading">
+    <h1>RAG 练习生成</h1>
+    <p>先检索相关学习资料，再用命中的原文出题。提交后可以逐题查看解析和出处。</p>
+  </div>
 
   <div class="generated-setup">
     <form class="surface generated-form" @submit.prevent="generateQuiz">
@@ -150,7 +153,7 @@ defineEmits(['open-materials', 'reload-materials', 'open-review-evidence'])
 
 const maxQueryLength = 300
 const stepLabels = {
-  diagnose: '学习诊断 Agent', retrieve: 'MCP 检索', compose: '规则组题', author: '出题 Agent',
+  diagnose: '学习诊断 Agent', retrieve: 'RAG 检索（BM25）', compose: '规则组题', author: '出题 Agent',
   review: '独立审题', revise: '定向返工', validate: '原文校验'
 }
 const modeLabels = { reviewed: '双 Agent 审题', mistakes: '错题复习' }
@@ -189,7 +192,7 @@ const canGenerate = computed(() => !isBusy.value
   && (mistakeMode.value || (!props.materialsLoading && !props.materialsError && props.materials.length > 0)))
 const modeHelp = computed(() => {
   if (!reviewedConfigured.value) return '配置学习模型后，可以使用双 Agent 审题和错题复习。'
-  if (mistakeMode.value) return '从所选时段的课后错题中选一个复习重点。'
+  if (mistakeMode.value) return '从所选时段的错题中选出复习重点，再检索对应的课内资料。'
   if (generationMode.value === 'reviewed') return '独立审查题目，有问题时仅修改被退回的题。'
   return '从所选资料中提取可核对的题目。'
 })

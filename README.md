@@ -1,6 +1,6 @@
 # Multi-Agent-Intelligent-Education-and-Teaching-Platform
 
-Multi-Agent-Intelligent-Education-and-Teaching-Platform面向自学者，支持课节辅导、资料问答、课后练习和错题复习。系统从学习记录里找出仍答错的知识点，再检索课内资料，生成带出处的新练习。
+Multi-Agent-Intelligent-Education-and-Teaching-Platform 面向自学者，支持课节辅导、资料问答、课后练习和错题复习。**动态出题采用 RAG（检索增强生成）**，从相关学习资料检索原文，再生成带出处的练习。
 
 [在线项目展示](https://johnmessi44539-crypto.github.io/Multi-Agent-Intelligent-Education-and-Teaching-Platform/) · [本地启动](#快速开始)
 
@@ -8,8 +8,14 @@ Multi-Agent-Intelligent-Education-and-Teaching-Platform面向自学者，支持�
 
 - 辅导支持讲解、分步提示和复习。分层路由识别学习意图，短追问可沿用上一轮的教学模式。
 - 练习记录按工作区保存。可以按近 30 天或上周筛选错题，并回看原作答。
-- LangGraph 编排诊断、检索、出题和审题。FastMCP 提供 BM25 检索，生成结果保留原文出处。
 - 审题按题号退回需要修订的题，最多返工一轮。通过校验的测验保存执行步骤、各阶段耗时和模型返回的 Token 用量。
+
+## 动态出题如何使用 RAG
+
+- **资料出题**按用户给出的主题，检索当前工作区的学习资料。选定某份资料时，检索范围限定在该资料内。
+- **错题复习**由诊断 Agent 从近期错题中选出复习重点，再检索该知识点对应的课内资料。
+
+LangGraph 在出题前通过 FastMCP 调用 BM25。命中的原文片段用于组题和审题，每题保留资料 ID、段号和原文，Spring Boot 在保存前校验引用。[出题工作流](learning-engine/study_engine/reviewed_quiz.py) · [BM25 检索工具](learning-engine/study_engine/mcp_tools.py)
 
 ## 项目结构
 

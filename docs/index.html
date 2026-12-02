@@ -14,7 +14,7 @@
       <a class="brand" href="./" aria-label="EchoMind 展示页首页">EchoMind<span>教育助手</span></a>
       <nav aria-label="页面导航">
         <a href="#screens">实际界面</a>
-        <a href="#workflow">出题流程</a>
+        <a href="#workflow">RAG 出题流程</a>
         <a href="#architecture">技术架构</a>
         <a href="#start">本地运行</a>
       </nav>
@@ -26,7 +26,7 @@
     <section class="hero shell" aria-labelledby="headline">
       <div>
         <h1 id="headline">把错题变成<br><span>下一轮练习</span></h1>
-        <p>学生可以提问、获取分步提示，也可以用作答记录生成有原文依据的练习。诊断、出题和审题由不同 Agent 负责，学生完成练习后还能回看出处和原作答。</p>
+        <p>学生可以提问、获取分步提示，也可以用作答记录生成练习。错题复习用 RAG（检索增强生成）查找课内原文，再交给出题和审题 Agent。完成练习后可以回看出处和原作答。</p>
         <div class="hero-actions">
           <a class="button primary" href="#workflow">看一轮错题出题</a>
           <a class="button secondary" href="#start">本地启动</a>
@@ -36,7 +36,7 @@
         <h2>从一次答错开始</h2>
         <ol class="study-path">
           <li><strong>选复习重点</strong><span>按课节找到所选时段最后一次仍答错的题</span></li>
-          <li><strong>从课内资料出题</strong><span>用 BM25 查找原文，把事实转成可判分的题目</span></li>
+          <li><strong>RAG 检索原文</strong><span>用 BM25 查找课内原文，作为出题和审题的依据</span></li>
           <li><strong>检查并回看</strong><span>逐题审查，保存依据和原作答入口</span></li>
         </ol>
       </aside>
@@ -66,13 +66,13 @@
     <section class="workflow-section" id="workflow" aria-labelledby="flow-title">
       <div class="shell section">
         <div class="section-heading">
-          <h2 id="flow-title">一轮错题出题怎么完成</h2>
-          <p>以下示例从一道 Java 整数除法错题开始。选择步骤可以查看各阶段的输入、输出和校验条件。</p>
+          <h2 id="flow-title">错题练习的 RAG 出题流程</h2>
+          <p>以一道 Java 整数除法错题为例。诊断选定复习重点，RAG 检索课内原文，再交给 Agent 出题和审题。选择步骤可查看每个阶段的输入与结果。</p>
         </div>
         <div class="flow">
           <div class="flow-nav" role="tablist" aria-label="出题步骤">
             <button type="button" role="tab" id="tab-diagnose" aria-controls="flow-panel" data-stage="diagnose" aria-selected="true">诊断错题</button>
-            <button type="button" role="tab" id="tab-retrieve" aria-controls="flow-panel" data-stage="retrieve" aria-selected="false" tabindex="-1">检索原文</button>
+            <button type="button" role="tab" id="tab-retrieve" aria-controls="flow-panel" data-stage="retrieve" aria-selected="false" tabindex="-1">RAG 检索</button>
             <button type="button" role="tab" id="tab-author" aria-controls="flow-panel" data-stage="author" aria-selected="false" tabindex="-1">生成题目</button>
             <button type="button" role="tab" id="tab-review" aria-controls="flow-panel" data-stage="review" aria-selected="false" tabindex="-1">审题与返工</button>
             <button type="button" role="tab" id="tab-save" aria-controls="flow-panel" data-stage="save" aria-selected="false" tabindex="-1">校验与保存</button>
@@ -116,8 +116,9 @@
           <p>对话按课节和模式组织，每次请求携带最近 6 条历史消息。答题记录按工作区写入 JSON，错题筛选使用课节、时间范围和最近一次作答，累计该时段的错答次数。</p>
         </article>
         <article>
-          <h3>检索和出处</h3>
-          <p>在选定的课内资料中按段切片。中文使用相邻汉字，英文按词匹配，BM25 根据词频、逆文档频率及片段长度排序。检索工具返回资料 ID、标题、段号和原句。</p>
+          <h3>出题 RAG 的资料范围</h3>
+          <p>资料出题检索当前工作区的笔记，选定资料时只检索该份。错题复习检索诊断所选知识点对应的课内资料。FastMCP 将原文按段切分，中文用相邻汉字匹配，英文按词匹配，再用 BM25 排序并返回资料 ID、标题、段号和原文。</p>
+          <a class="text-link" href="https://github.com/johnmessi44539-crypto/Multi-Agent-Intelligent-Education-and-Teaching-Platform/blob/main/learning-engine/study_engine/reviewed_quiz.py#L279-L292">查看 LangGraph 出题流程↗</a>
         </article>
         <article>
           <h3>按题号审题</h3>
